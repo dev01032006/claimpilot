@@ -1,0 +1,95 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  background-color: #f4f1ea;
+  background-image: radial-gradient(#d8d3c8 0.75px, transparent 0.75px);
+  background-size: 16px 16px;
+  color: #111111;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, .brand {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.01em;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 0px;
+  font-family: 'Courier Prime', monospace;
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border: 2px solid #111111;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn-primary {
+  background-color: #111111;
+  color: #f4f1ea;
+  box-shadow: 3px 3px 0px #555555;
+}
+
+.btn-primary:hover {
+  background-color: #000000;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #111111;
+}
+
+.btn-secondary {
+  background-color: #f4f1ea;
+  color: #111111;
+  box-shadow: 3px 3px 0px #111111;
+}
+
+.btn-secondary:hover {
+  background-color: #e6e1d6;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 0px;
+  border: 1.5px solid #111111;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.badge-covered {
+  background: #111111;
+  color: #f4f1ea;
+}
+
+.badge-not-covered {
+  background: #f4f1ea;
+  color: #111111;
+  border-style: dashed;
+}
+
+.badge-uncertain {
+  background: #dcd8ce;
+  color: #111111;
+}

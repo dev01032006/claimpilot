@@ -1,0 +1,59 @@
+<div class="header-row">
+  <div>
+    <h1>Claim Ledger</h1>
+    <p class="subtitle">Track, search, and filter your warranty claims.</p>
+  </div>
+  <a routerLink="/new-claim" class="btn btn-primary">+ New Claim</a>
+</div>
+
+<div class="stats-row" *ngIf="!loading && !error">
+  <div class="stat-box">
+    <span class="stat-num">{{ claims.length }}</span>
+    <span class="stat-label">Total Claims</span>
+  </div>
+  <div class="stat-box">
+    <span class="stat-num">{{ countBy('likely_covered') }}</span>
+    <span class="stat-label">Likely Covered</span>
+  </div>
+  <div class="stat-box">
+    <span class="stat-num">{{ countBy('uncertain') }}</span>
+    <span class="stat-label">Uncertain</span>
+  </div>
+</div>
+
+<div class="controls-row" *ngIf="!loading && !error && claims.length > 0">
+  <input
+    type="text"
+    class="search-input"
+    [(ngModel)]="searchQuery"
+    placeholder="Search by product, brand, or issue..."
+  />
+  <div class="filter-group">
+    <button class="filter-btn" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">All</button>
+    <button class="filter-btn" [class.active]="activeFilter === 'likely_covered'" (click)="setFilter('likely_covered')">Covered</button>
+    <button class="filter-btn" [class.active]="activeFilter === 'uncertain'" (click)="setFilter('uncertain')">Uncertain</button>
+    <button class="filter-btn" [class.active]="activeFilter === 'likely_not_covered'" (click)="setFilter('likely_not_covered')">Not Covered</button>
+  </div>
+</div>
+
+<div *ngIf="loading" class="state-card">Loading ledger...</div>
+<div *ngIf="error" class="state-card">{{ error }}</div>
+
+<div *ngIf="!loading && !error && filteredClaims.length === 0" class="state-card">
+  <p>No matching claims found.</p>
+</div>
+
+<div class="claims-grid" *ngIf="!loading && filteredClaims.length > 0">
+  <a *ngFor="let claim of filteredClaims" [routerLink]="['/claims', claim._id]" class="claim-card">
+    <div class="card-top">
+      <span class="brand-tag">{{ claim.brand || 'Unknown' }}</span>
+      <span class="badge">{{ formatLabel(claim.coverageAssessment) }}</span>
+    </div>
+    <h3>{{ claim.productName || 'Untitled Product' }}</h3>
+    <p class="issue-preview">{{ claim.issueDescription }}</p>
+    <div class="card-footer">
+      <span>Status: <strong>{{ claim.status }}</strong></span>
+      <span>Inspect →</span>
+    </div>
+  </a>
+</div>

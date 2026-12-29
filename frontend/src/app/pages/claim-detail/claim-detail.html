@@ -1,0 +1,53 @@
+<div class="detail-container">
+  <a routerLink="/" class="back-link">← Back to Ledger</a>
+
+  <div *ngIf="loading" class="state-card">Loading claim report...</div>
+  <div *ngIf="error" class="state-card">{{ error }}</div>
+
+  <ng-container *ngIf="!loading && claim">
+    <div class="report-header">
+      <div>
+        <span class="brand-tag">{{ claim.brand || 'Unknown Brand' }}</span>
+        <h1>{{ claim.productName || 'Untitled Product' }}</h1>
+        <p class="subtitle">Status: <strong>{{ claim.status }}</strong></p>
+      </div>
+      <span class="badge assessment-badge">{{ formatLabel(claim.coverageAssessment) }}</span>
+    </div>
+
+    <div class="section-card">
+      <h2>Reported Issue</h2>
+      <p>{{ claim.issueDescription }}</p>
+    </div>
+
+    <div class="section-card" *ngIf="claim.reasoning">
+      <h2>AI Assessment Reasoning</h2>
+      <p>{{ claim.reasoning }}</p>
+    </div>
+
+    <div class="two-col">
+      <div class="section-card" *ngIf="claim.applicableClauses?.length">
+        <h2>Applicable Clauses</h2>
+        <ul>
+          <li *ngFor="let clause of claim.applicableClauses">{{ clause }}</li>
+        </ul>
+      </div>
+
+      <div class="section-card" *ngIf="claim.missingEvidence?.length">
+        <h2>Missing Evidence</h2>
+        <ul>
+          <li *ngFor="let item of claim.missingEvidence">{{ item }}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-card" *ngIf="claim.claimLetterDraft">
+      <div class="letter-header">
+        <h2>Claim Letter Draft</h2>
+        <button type="button" class="btn btn-secondary" (click)="copyLetter()">
+          {{ copied ? 'Copied!' : 'Copy Draft' }}
+        </button>
+      </div>
+      <pre class="letter-box">{{ claim.claimLetterDraft }}</pre>
+    </div>
+  </ng-container>
+</div>

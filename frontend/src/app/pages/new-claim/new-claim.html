@@ -1,0 +1,63 @@
+<div class="page-header">
+  <a routerLink="/" class="back-link">← Back to Ledger</a>
+  <h1>File a New Claim</h1>
+  <p class="subtitle">Submit your purchase invoice, warranty policy, and issue details for review.</p>
+</div>
+
+<form class="upload-card" (ngSubmit)="onSubmit()">
+  <div *ngIf="error" class="alert-error">{{ error }}</div>
+
+  <div class="form-group">
+    <label for="invoice">Invoice PDF <span class="required">*</span></label>
+    <input
+      id="invoice"
+      type="file"
+      accept=".pdf,application/pdf"
+      (change)="onInvoiceSelected($event)"
+    />
+    <span class="file-hint" *ngIf="invoiceFile">Attached: {{ invoiceFile.name }}</span>
+  </div>
+
+  <div class="form-group">
+    <label for="warranty">Warranty Policy PDF <span class="required">*</span></label>
+    <input
+      id="warranty"
+      type="file"
+      accept=".pdf,application/pdf"
+      (change)="onWarrantySelected($event)"
+    />
+    <span class="file-hint" *ngIf="warrantyFile">Attached: {{ warrantyFile.name }}</span>
+  </div>
+
+  <div class="form-group">
+    <label for="images">Product Images (Optional, up to 3)</label>
+    <input
+      id="images"
+      type="file"
+      accept="image/png,image/jpeg,image/webp"
+      multiple
+      (change)="onImagesSelected($event)"
+    />
+    <span class="file-hint" *ngIf="productImages.length > 0">
+      {{ productImages.length }} image(s) attached
+    </span>
+  </div>
+
+  <div class="form-group">
+    <label for="description">Describe Your Issue <span class="required">*</span></label>
+    <textarea
+      id="description"
+      rows="4"
+      [(ngModel)]="issueDescription"
+      name="issueDescription"
+      placeholder="e.g., My laptop screen flickers after 6 months of normal indoor use. No physical or liquid damage."
+    ></textarea>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" [disabled]="submitting">
+      {{ submitting ? 'Analyzing with Gemma 4...' : 'Analyze Warranty' }}
+    </button>
+    <a routerLink="/" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
