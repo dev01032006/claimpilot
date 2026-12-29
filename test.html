@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClaimPilot - Test AI Analysis</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fa;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 550px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+    }
+
+    h1 { color: #263b80; }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      font-weight: bold;
+    }
+
+    input, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      margin-top: 7px;
+    }
+
+    button {
+      margin-top: 22px;
+      width: 100%;
+      padding: 13px;
+      background: #263b80;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #eee;
+      padding: 12px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>ClaimPilot</h1>
+  <p>AI Warranty Analysis</p>
+
+  <form id="claimForm">
+
+    <label>Invoice PDF</label>
+    <input type="file" name="invoice" accept=".pdf,application/pdf" required>
+
+    <label>Warranty PDF</label>
+    <input type="file" name="warranty" accept=".pdf,application/pdf" required>
+
+    <label>Product Images (Maximum 3)</label>
+    <input type="file" name="productImages" accept="image/*" multiple>
+
+    <label>Describe Your Issue</label>
+    <textarea name="issueDescription" required
+      placeholder="Describe the product issue..."></textarea>
+
+    <button type="submit" id="submitBtn">Analyze Warranty</button>
+  </form>
+
+  <pre id="result">Analysis result will appear here.</pre>
+</div>
+
+<script>
+  const form = document.getElementById("claimForm");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const button = document.getElementById("submitBtn");
+    const result = document.getElementById("result");
+
+    const formData = new FormData(form);
+    const images = form.querySelector('[name="productImages"]').files;
+
+    if (images.length > 3) {
+      result.textContent = "Please select no more than 3 images.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Analyzing...";
+    result.textContent = "Please wait. Gemma is analyzing your documents.";
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/analysis/analyze",
+        {
+          method: "POST",
+          body: formData
+        }
+      );
+
+      const data = await response.json();
+
+      result.textContent = JSON.stringify(data, null, 2);
+
+    } catch (error) {
+      result.textContent = "Error: " + error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Analyze Warranty";
+    }
+  });
+</script>
+
+</body>
+</html>
