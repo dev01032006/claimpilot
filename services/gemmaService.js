@@ -85,54 +85,68 @@ Return ONLY valid JSON:
     });
   }
 
-  const delays = [2000, 5000, 10000];
+  // Primary model from .env, followed by fallbacks if 503 happens
+  const modelsToTry = [
+    process.env.GEMMA_MODEL || "gemma-4-26b-a4b-it",
+    process.env.FALLBACK_MODEL || "gemma-4-31b-it",
+    "gemini-helium"
+  ].filter(Boolean);
 
-  for (let attempt = 0; attempt <= delays.length; attempt++) {
-    try {
-      const response = await ai.models.generateContent({
-        model: process.env.GEMMA_MODEL,
-        contents: [{ role: "user", parts }]
-      });
+  let lastError;
 
-      const jsonString = extractJsonObject(response.text || "");
-      const result = JSON.parse(jsonString);
+  for (const model of modelsToTry) {
+    const delays = [1500, 3000];
 
-      const validAssessments = [
-        "likely_covered",
-        "likely_not_covered",
-        "uncertain"
-      ];
+    for (let attempt = 0; attempt <= delays.length; attempt++) {
+      try {
+        console.log(`Calling model: ${model} (attempt ${attempt + 1})`);
 
-      if (!validAssessments.includes(result.coverageAssessment)) {
-        result.coverageAssessment = "uncertain";
+        const response = await ai.models.generateContent({
+          model,
+          contents: [{ role: "user", parts }]
+        });
+
+        const jsonString = extractJsonObject(response.text || "");
+        const result = JSON.parse(jsonString);
+
+        const validAssessments = [
+          "likely_covered",
+          "likely_not_covered",
+          "uncertain"
+        ];
+
+        if (!validAssessments.includes(result.coverageAssessment)) {
+          result.coverageAssessment = "uncertain";
+        }
+
+        if (!Array.isArray(result.applicableClauses)) result.applicableClauses = [];
+        if (!Array.isArray(result.missingEvidence)) result.missingEvidence = [];
+        if (!Array.isArray(result.recommendedActions)) result.recommendedActions = [];
+
+        return result;
+      } catch (error) {
+        lastError = error;
+        const isTemporary =
+          error.status === 503 ||
+          error.status === 429 ||
+          error.status >= 500 ||
+          /503|UNAVAILABLE/i.test(error.message || "");
+
+        if (!isTemporary) {
+          throw error;
+        }
+
+        if (attempt < delays.length) {
+          console.log(`${model} returned ${error.status || "503"}. Retrying in ${delays[attempt]}ms...`);
+          await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
+        } else {
+          console.log(`${model} unavailable. Switching to next fallback model...`);
+        }
       }
-
-      if (!Array.isArray(result.applicableClauses)) {
-        result.applicableClauses = [];
-      }
-      if (!Array.isArray(result.missingEvidence)) {
-        result.missingEvidence = [];
-      }
-      if (!Array.isArray(result.recommendedActions)) {
-        result.recommendedActions = [];
-      }
-
-      return result;
-    } catch (error) {
-      const isTemporary =
-        error.status === 503 ||
-        error.status === 429 ||
-        error.status >= 500;
-
-      if (!isTemporary || attempt === delays.length) {
-        throw error;
-      }
-
-      console.log(`Gemma temporarily unavailable. Retry ${attempt + 1}/${delays.length}`);
-
-      await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
     }
   }
+
+  throw lastError;
 };
 
 module.exports = { analyzeWarranty };
